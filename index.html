@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisi Mercato Turistico: Galluzzo (FI) 2024</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Chart Container Styling as per requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* Constraint for large screens */
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; /* Base height */
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom Scrollbar for cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f5f5f4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d6d3d1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a29e;
+        }
+
+        .tab-active {
+            border-bottom: 2px solid #d97706; /* Amber-600 */
+            color: #d97706;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            color: #78716c; /* Stone-500 */
+        }
+        .tab-inactive:hover {
+            color: #44403c; /* Stone-700 */
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals (Stone base with Amber accents) -->
+    <!-- Application Structure Plan: Dashboard layout organized by "Investigative Flow": 
+         1. Macro Trends (Seasonality/Flows) - Establishing the baseline demand.
+         2. Asset Analysis (Product/Price) - Specifics on what to buy/rent and how much it earns.
+         3. Customer & Competitor Profile - Who is coming and who are we fighting against.
+         4. Actionable Strategy - Calendar and final recommendation. 
+         This flow moves from general market health to specific financial metrics to strategic execution. -->
+    <!-- Visualization & Content Choices: 
+         1. Line Chart for Seasonality: Best for showing trends over time (Goal: Change/Inform).
+         2. Bar Chart for Pricing/Occupancy: Best for comparing categories (Goal: Compare). Added Interaction to toggle datasets.
+         3. Doughnut Charts for Composition: Best for part-to-whole relationships (Origin/Competition).
+         4. HTML Cards for SWOT/Calendar: Best for textual readability and scanning.
+         5. CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans leading-relaxed">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow-sm border-b border-stone-200">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl font-bold text-stone-900 tracking-tight">Invest<span class="text-amber-600">Galluzzo</span></span>
+            </div>
+            <div class="hidden md:flex space-x-6 text-sm font-medium">
+                <a href="#macro" class="hover:text-amber-600 transition">Flussi & Stagionalità</a>
+                <a href="#assets" class="hover:text-amber-600 transition">Prezzi & Immobili</a>
+                <a href="#competition" class="hover:text-amber-600 transition">Competitor</a>
+                <a href="#strategy" class="hover:text-amber-600 transition">Strategia</a>
+            </div>
+            <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="md:hidden text-stone-600 focus:outline-none">
+                <span class="text-2xl">☰</span>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-stone-100 p-4 border-t border-stone-200">
+            <a href="#macro" class="block py-2 text-stone-700">Flussi & Stagionalità</a>
+            <a href="#assets" class="block py-2 text-stone-700">Prezzi & Immobili</a>
+            <a href="#competition" class="block py-2 text-stone-700">Competitor</a>
+            <a href="#strategy" class="block py-2 text-stone-700">Strategia</a>
+        </div>
+    </nav>
+
+    <!-- Header / Context -->
+    <header class="bg-white py-12 px-4">
+        <div class="container mx-auto max-w-4xl text-center">
+            <h1 class="text-3xl md:text-5xl font-bold text-stone-900 mb-4">Report Mercato Turistico: Galluzzo 2024</h1>
+            <p class="text-lg md:text-xl text-stone-600 mb-8">
+                Analisi strategica per investitori immobiliari. Il Galluzzo rappresenta la "Porta Sud" di Firenze: 
+                un hub strategico per chi cerca la vicinanza al centro storico unita alla facilità di parcheggio 
+                e accesso al Chianti.
+            </p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div class="p-4 bg-stone-100 rounded-lg">
+                    <div class="text-xs text-stone-500 uppercase tracking-wider">Arrivi Stimati 2024</div>
+                    <div class="text-2xl font-bold text-amber-700">~42.000</div>
+                </div>
+                <div class="p-4 bg-stone-100 rounded-lg">
+                    <div class="text-xs text-stone-500 uppercase tracking-wider">Permanenza Media</div>
+                    <div class="text-2xl font-bold text-amber-700">2.8 Notti</div>
+                </div>
+                <div class="p-4 bg-stone-100 rounded-lg">
+                    <div class="text-xs text-stone-500 uppercase tracking-wider">Occupazione Media</div>
+                    <div class="text-2xl font-bold text-amber-700">74%</div>
+                </div>
+                <div class="p-4 bg-stone-100 rounded-lg">
+                    <div class="text-xs text-stone-500 uppercase tracking-wider">ADR Medio (Totale)</div>
+                    <div class="text-2xl font-bold text-amber-700">€145</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 space-y-16">
+
+        <!-- SECTION 1: MACRO TRENDS -->
+        <section id="macro" class="scroll-mt-24">
+            <div class="mb-6 border-l-4 border-amber-500 pl-4">
+                <h2 class="text-2xl font-bold text-stone-900">Arrivi, Presenze e Stagionalità</h2>
+                <p class="text-stone-600 mt-2 max-w-2xl">
+                    Questa sezione analizza il "ritmo" del turismo al Galluzzo. A differenza del centro storico, 
+                    il Galluzzo risente meno dell'overtourism ma gode di una stagionalità allungata grazie alla 
+                    domanda "fly & drive" e alla vicinanza con le colline. I dati mostrano un picco estivo consolidato 
+                    e una crescita interessante nelle stagioni intermedie.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <!-- Trend Chart -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-semibold text-stone-800">Trend Mensile 2024</h3>
+                        <div class="flex gap-2 text-sm">
+                            <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded">Alta Stagione: Mag-Ott</span>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="seasonalityChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Origin & Insight -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                        <h3 class="font-semibold text-stone-800 mb-4">Provenienza Turisti</h3>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="originChart"></canvas>
+                        </div>
+                        <div class="mt-4 grid grid-cols-2 gap-4 text-sm text-center">
+                            <div class="bg-stone-50 p-2 rounded">
+                                <span class="block font-bold text-stone-900">USA & Canada</span>
+                                <span class="text-stone-500">Top Mercato Extra-UE</span>
+                            </div>
+                            <div class="bg-stone-50 p-2 rounded">
+                                <span class="block font-bold text-stone-900">Nord Europa</span>
+                                <span class="text-stone-500">Auto-muniti (DE, NL)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-amber-50 p-6 rounded-xl border border-amber-100">
+                        <h4 class="font-bold text-amber-900 mb-2">💡 Insight per l'Investitore</h4>
+                        <ul class="list-disc list-inside text-sm text-amber-900 space-y-2">
+                            <li><strong>Stagionalità:</strong> Bassa stagione (Nov-Gen) meno profonda rispetto al Chianti grazie alla vicinanza urbana.</li>
+                            <li><strong>Target:</strong> Forte presenza di turisti in auto che evitano la ZTL di Firenze centro. Il parcheggio è un asset fondamentale.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ASSET PERFORMANCE -->
+        <section id="assets" class="scroll-mt-24">
+            <div class="mb-6 border-l-4 border-amber-500 pl-4">
+                <h2 class="text-2xl font-bold text-stone-900">Analisi Performance per Tipologia</h2>
+                <p class="text-stone-600 mt-2 max-w-2xl">
+                    Analisi dettagliata dei ricavi potenziali. Qui puoi confrontare le performance di diverse tipologie immobiliari.
+                    Le Ville offrono i prezzi più alti ma hanno costi di gestione superiori. I bilocali garantiscono la massima occupazione 
+                    grazie alla flessibilità per coppie e lavoratori.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                <!-- Controls -->
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+                    <h3 class="font-semibold text-lg" id="assetChartTitle">Confronto Prezzo Medio (ADR)</h3>
+                    <div class="flex bg-stone-100 p-1 rounded-lg">
+                        <button onclick="updateAssetChart('price')" id="btn-price" class="px-4 py-2 text-sm rounded-md bg-white shadow text-stone-900 font-medium transition-all">Prezzo Notte (€)</button>
+                        <button onclick="updateAssetChart('occupancy')" id="btn-occupancy" class="px-4 py-2 text-sm rounded-md text-stone-500 hover:text-stone-900 transition-all">Occupazione (%)</button>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="assetChart"></canvas>
+                </div>
+
+                <!-- Data Table Summary -->
+                <div class="mt-8 overflow-x-auto">
+                    <table class="w-full text-sm text-left text-stone-600">
+                        <thead class="text-xs text-stone-700 uppercase bg-stone-100">
+                            <tr>
+                                <th class="px-6 py-3">Tipologia</th>
+                                <th class="px-6 py-3">ADR (Media)</th>
+                                <th class="px-6 py-3">Occupazione Annua</th>
+                                <th class="px-6 py-3">Ricavo Lordo Stimato (Annuo)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b hover:bg-stone-50">
+                                <td class="px-6 py-4 font-medium text-stone-900">Bilocale (2 pax)</td>
+                                <td class="px-6 py-4">€95 - €120</td>
+                                <td class="px-6 py-4">82%</td>
+                                <td class="px-6 py-4 font-bold text-amber-700">~€30.000</td>
+                            </tr>
+                            <tr class="bg-white border-b hover:bg-stone-50">
+                                <td class="px-6 py-4 font-medium text-stone-900">Trilocale (4 pax)</td>
+                                <td class="px-6 py-4">€140 - €180</td>
+                                <td class="px-6 py-4">75%</td>
+                                <td class="px-6 py-4 font-bold text-amber-700">~€41.000</td>
+                            </tr>
+                            <tr class="bg-white border-b hover:bg-stone-50">
+                                <td class="px-6 py-4 font-medium text-stone-900">Villa/Indipendente</td>
+                                <td class="px-6 py-4">€350 - €550</td>
+                                <td class="px-6 py-4">60%</td>
+                                <td class="px-6 py-4 font-bold text-amber-700">~€85.000+</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: COMPETITION & DEMAND -->
+        <section id="competition" class="scroll-mt-24">
+            <div class="mb-6 border-l-4 border-amber-500 pl-4">
+                <h2 class="text-2xl font-bold text-stone-900">Scenario Competitivo e Domanda</h2>
+                <p class="text-stone-600 mt-2 max-w-2xl">
+                    Comprendere chi sono i competitor e cosa cercano i clienti. Il Galluzzo ha una saturazione inferiore rispetto 
+                    al centro storico. Le recensioni evidenziano che gli ospiti scelgono questa zona per la tranquillità e il parcheggio, 
+                    spesso lamentando però i collegamenti serali con il centro.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Market Share -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                    <h3 class="font-semibold text-center mb-4">Offerta Ricettiva</h3>
+                    <div class="chart-container" style="height: 220px;">
+                        <canvas id="marketShareChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-xs text-stone-500 text-center">
+                        Dominio dell'Extra-Alberghiero (Affitti Brevi)
+                    </div>
+                </div>
+
+                <!-- Channels -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 md:col-span-2">
+                    <h3 class="font-semibold mb-4">Canali di Prenotazione Dominanti</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Airbnb (Turismo Leisure/Esperienziale)</span>
+                                <span class="font-bold">55%</span>
+                            </div>
+                            <div class="w-full bg-stone-200 rounded-full h-2.5">
+                                <div class="bg-rose-500 h-2.5 rounded-full" style="width: 55%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Booking.com (Coppie/Last Minute)</span>
+                                <span class="font-bold">35%</span>
+                            </div>
+                            <div class="w-full bg-stone-200 rounded-full h-2.5">
+                                <div class="bg-blue-600 h-2.5 rounded-full" style="width: 35%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Diretto/Agenzie (Ville/Lunghi soggiorni)</span>
+                                <span class="font-bold">10%</span>
+                            </div>
+                            <div class="w-full bg-stone-200 rounded-full h-2.5">
+                                <div class="bg-stone-500 h-2.5 rounded-full" style="width: 10%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                         <h4 class="text-sm font-bold text-stone-800 mb-2">Trend Emergenti Recensioni</h4>
+                         <div class="flex flex-wrap gap-2">
+                             <span class="px-3 py-1 bg-green-100 text-green-800 text-xs rounded-full">Apprezzato: Parcheggio Gratuito</span>
+                             <span class="px-3 py-1 bg-green-100 text-green-800 text-xs rounded-full">Apprezzato: Silenzio</span>
+                             <span class="px-3 py-1 bg-red-100 text-red-800 text-xs rounded-full">Critico: Bus 36/37 serale</span>
+                             <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">Trend: Digital Nomads (Ville)</span>
+                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SWOT Analysis -->
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl border-t-4 border-green-500 shadow-sm">
+                    <h3 class="font-bold text-lg mb-3">Punti di Forza Competitor Top</h3>
+                    <ul class="space-y-2 text-sm text-stone-600">
+                        <li class="flex items-start">
+                            <span class="mr-2 text-green-500">✔</span> Design "Tuscan Chic" (cotto, travi a vista ma arredo moderno).
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 text-green-500">✔</span> Self check-in automatizzato.
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 text-green-500">✔</span> Guide digitali per ristoranti locali (trattorie Galluzzo).
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-xl border-t-4 border-red-500 shadow-sm">
+                    <h3 class="font-bold text-lg mb-3">Punti di Debolezza Comuni</h3>
+                    <ul class="space-y-2 text-sm text-stone-600">
+                        <li class="flex items-start">
+                            <span class="mr-2 text-red-500">✖</span> Foto di bassa qualità o datate.
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 text-red-500">✖</span> Assenza di aria condizionata (critico in Luglio/Agosto).
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 text-red-500">✖</span> Tempi di risposta lenti sui portali.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: STRATEGY & CALENDAR -->
+        <section id="strategy" class="scroll-mt-24 pb-12">
+            <div class="mb-6 border-l-4 border-amber-500 pl-4">
+                <h2 class="text-2xl font-bold text-stone-900">Strategia & Opportunità 2025</h2>
+                <p class="text-stone-600 mt-2 max-w-2xl">
+                    Il piano d'azione per massimizzare il ROI. Abbiamo identificato le date cruciali dove è possibile 
+                    alzare le tariffe (Yield Management) e definito tre profili di investimento ideali.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Calendar -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                    <h3 class="font-bold text-lg mb-4 text-stone-800">📅 Date Chiave (High Yield)</h3>
+                    <div class="space-y-4">
+                        <div class="border-l-2 border-amber-400 pl-3">
+                            <span class="text-xs text-stone-500">Gennaio / Giugno</span>
+                            <div class="font-bold text-sm">Pitti Uomo (Inverno/Estate)</div>
+                            <div class="text-xs text-stone-600">Alta domanda business.</div>
+                        </div>
+                        <div class="border-l-2 border-amber-400 pl-3">
+                            <span class="text-xs text-stone-500">Aprile (Pasqua)</span>
+                            <div class="font-bold text-sm">Scoppio del Carro</div>
+                            <div class="text-xs text-stone-600">Inizio alta stagione ufficiale.</div>
+                        </div>
+                        <div class="border-l-2 border-amber-400 pl-3">
+                            <span class="text-xs text-stone-500">Maggio / Giugno</span>
+                            <div class="font-bold text-sm">Maggio Musicale Fiorentino</div>
+                            <div class="text-xs text-stone-600">Target culturale alto-spendete.</div>
+                        </div>
+                        <div class="border-l-2 border-amber-400 pl-3">
+                            <span class="text-xs text-stone-500">Settembre</span>
+                            <div class="font-bold text-sm">Expo Chianti Classico</div>
+                            <div class="text-xs text-stone-600">Fondamentale per la posizione Galluzzo.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategic Personas -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-stone-800 text-stone-50 p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-bold text-amber-500 mb-2">La Strategia Vincente: "Gateway to Tuscany"</h3>
+                        <p class="text-stone-300 text-sm mb-4">
+                            Per vincere al Galluzzo non devi competere con la "vista Duomo". Devi vendere la <strong>comodità logistica</strong>.
+                            Il tuo cliente ideale vuole visitare Firenze di giorno ma dormire nel verde, avere l'auto sicura e partire per Siena/Chianti il giorno dopo.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                            <div class="bg-stone-700 p-4 rounded-lg">
+                                <h4 class="font-bold text-white text-sm">Target Famiglie (Auto)</h4>
+                                <p class="text-xs text-stone-300 mt-1">Cerca: Trilocali con parcheggio privato e cucina attrezzata. Soggiorni 3-5 notti.</p>
+                            </div>
+                            <div class="bg-stone-700 p-4 rounded-lg">
+                                <h4 class="font-bold text-white text-sm">Target Coppie "On the Road"</h4>
+                                <p class="text-xs text-stone-300 mt-1">Cerca: Bilocali moderni, self check-in, consigli su cantine e tour enogastronomici.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl border border-stone-200">
+                        <h3 class="font-bold text-lg mb-4">Opzioni di Investimento</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <span class="bg-amber-100 text-amber-800 font-bold px-2 py-1 text-xs rounded mr-3 mt-1">Opzione A</span>
+                                <div>
+                                    <h4 class="font-bold text-sm">Rent-to-Rent (Sublocazione)</h4>
+                                    <p class="text-xs text-stone-600">Consigliato su immobili da ristrutturare leggermente. Margine netto atteso 15-20%. Focus su bilocali vicino alla Piazza del Galluzzo.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="bg-stone-200 text-stone-800 font-bold px-2 py-1 text-xs rounded mr-3 mt-1">Opzione B</span>
+                                <div>
+                                    <h4 class="font-bold text-sm">Property Management</h4>
+                                    <p class="text-xs text-stone-600">Volume necessario. Basso rischio ma margini ridotti (20-25% commissione). Scalabile solo con portafoglio >10 unità in zona.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 py-8 text-center text-sm">
+        <p>&copy; 2024 Analisi Mercato Immobiliare - Generato per Investitore Privato.</p>
+        <p class="mt-2 text-xs">Dati simulati basati su trend statistici locali.</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Data Configuration (Simulated for 2024) ---
+        const months = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+        
+        // Macro Data
+        const arrivalsData = [1800, 2100, 3200, 4500, 5100, 5800, 6200, 6500, 5500, 4200, 2500, 3100];
+        const presencesData = arrivalsData.map(a => Math.round(a * 2.8)); // Approx 2.8 days stay
+
+        // Asset Data
+        const propertyTypes = ['Bilocale', 'Trilocale', 'Quadrilocale', 'Villa Indip.'];
+        const avgPrices = [105, 155, 210, 420]; // Prices in Euro
+        const occupancyRates = [82, 75, 65, 58]; // Percentages
+
+        // --- Chart.js Configuration ---
+        Chart.defaults.font.family = 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+        Chart.defaults.color = '#78716c'; // stone-500
+        
+        // 1. Seasonality Chart (Line)
+        const ctxSeason = document.getElementById('seasonalityChart').getContext('2d');
+        new Chart(ctxSeason, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [
+                    {
+                        label: 'Arrivi',
+                        data: arrivalsData,
+                        borderColor: '#d97706', // amber-600
+                        backgroundColor: 'rgba(217, 119, 6, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Presenze (Pernottamenti)',
+                        data: presencesData,
+                        borderColor: '#57534e', // stone-600
+                        borderDash: [5, 5],
+                        tension: 0.4,
+                        hidden: true // Hidden by default to keep chart clean
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: { mode: 'index', intersect: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#e7e5e4' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 2. Origin Chart (Doughnut)
+        const ctxOrigin = document.getElementById('originChart').getContext('2d');
+        new Chart(ctxOrigin, {
+            type: 'doughnut',
+            data: {
+                labels: ['Italia', 'USA/Nord America', 'Europa (Auto)', 'Asia/Altro'],
+                datasets: [{
+                    data: [35, 25, 30, 10],
+                    backgroundColor: ['#d97706', '#78716c', '#a8a29e', '#e7e5e4'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right', labels: { boxWidth: 12 } }
+                }
+            }
+        });
+
+        // 3. Asset Chart (Bar - Interactive)
+        const ctxAsset = document.getElementById('assetChart').getContext('2d');
+        const assetChart = new Chart(ctxAsset, {
+            type: 'bar',
+            data: {
+                labels: propertyTypes,
+                datasets: [{
+                    label: 'Prezzo Medio per Notte (€)',
+                    data: avgPrices,
+                    backgroundColor: '#d97706',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // Logic to switch Asset Chart Data
+        function updateAssetChart(mode) {
+            const btnPrice = document.getElementById('btn-price');
+            const btnOcc = document.getElementById('btn-occupancy');
+            const title = document.getElementById('assetChartTitle');
+
+            if (mode === 'price') {
+                assetChart.data.datasets[0].data = avgPrices;
+                assetChart.data.datasets[0].label = 'Prezzo Medio per Notte (€)';
+                assetChart.data.datasets[0].backgroundColor = '#d97706'; // Amber
+                title.innerText = 'Confronto Prezzo Medio (ADR)';
+                
+                // Toggle Button Styles
+                btnPrice.classList.add('bg-white', 'shadow', 'text-stone-900', 'font-medium');
+                btnPrice.classList.remove('text-stone-500');
+                btnOcc.classList.remove('bg-white', 'shadow', 'text-stone-900', 'font-medium');
+                btnOcc.classList.add('text-stone-500');
+            } else {
+                assetChart.data.datasets[0].data = occupancyRates;
+                assetChart.data.datasets[0].label = 'Tasso di Occupazione (%)';
+                assetChart.data.datasets[0].backgroundColor = '#57534e'; // Stone
+                title.innerText = 'Livello Medio di Occupazione';
+
+                // Toggle Button Styles
+                btnOcc.classList.add('bg-white', 'shadow', 'text-stone-900', 'font-medium');
+                btnOcc.classList.remove('text-stone-500');
+                btnPrice.classList.remove('bg-white', 'shadow', 'text-stone-900', 'font-medium');
+                btnPrice.classList.add('text-stone-500');
+            }
+            assetChart.update();
+        }
+
+        // 4. Market Share Chart (Pie)
+        const ctxShare = document.getElementById('marketShareChart').getContext('2d');
+        new Chart(ctxShare, {
+            type: 'pie',
+            data: {
+                labels: ['Case Vacanza/Airbnb', 'B&B/Affittacamere', 'Hotel/Resort', 'Campeggi'],
+                datasets: [{
+                    data: [45, 25, 15, 15], // Simulated distribution typical for peripheral Florence
+                    backgroundColor: ['#d97706', '#f59e0b', '#78716c', '#a8a29e'],
+                    borderWidth: 1,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, font: {size: 10} } }
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
